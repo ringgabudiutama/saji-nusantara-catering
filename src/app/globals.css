@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+@theme {
+  /* Merah–putih. Setiap token wajib berakhiran angka agar Tailwind v4
+     membuat utility-nya (bg-brand-600, text-brand-600, dan seterusnya). */
+  --color-brand-50: #fdf2f2;
+  --color-brand-100: #fbe3e4;
+  --color-brand-200: #f6c6c8;
+  --color-brand-400: #e8535c;
+  --color-brand-500: #d81f2a;
+  --color-brand-600: #c1121f;
+  --color-brand-700: #9a0e19;
+  --color-brand-900: #4a0509;
+
+  --color-cream-50: #fffaf7;
+  --color-cream-100: #fdf1ea;
+
+  --color-ink-400: #8a7f7d;
+  --color-ink-600: #574d4b;
+  --color-ink-900: #1b1211;
+
+  --font-display: var(--font-serif), Georgia, serif;
+  --font-body: var(--font-sans), system-ui, sans-serif;
+}
+
+:root {
+  --bg: #fffaf7;
+  --fg: #1b1211;
+  --surface: #ffffff;
+  --border: rgb(27 18 17 / 0.09);
+  --muted: #574d4b;
+  --band: #2a0a0d;
+  --shadow-soft: 0 1px 3px rgb(27 18 17 / 0.04), 0 14px 40px -12px rgb(27 18 17 / 0.12);
+  --shadow-lift: 0 10px 24px -6px rgb(193 18 31 / 0.22), 0 28px 56px -16px rgb(27 18 17 / 0.18);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--color-brand-600);
+  color: #fff;
+}
+
+/* ── Latar gradasi merah yang bergerak pelan ─────────────────────────── */
+
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.aurora span {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(90px);
+  opacity: 0.5;
+  will-change: transform;
+}
+
+.aurora span:nth-child(1) {
+  width: 46vw;
+  height: 46vw;
+  top: -12vw;
+  left: -8vw;
+  background: radial-gradient(circle, rgba(193, 18, 31, 0.34), transparent 68%);
+  animation: drift-a 26s ease-in-out infinite;
+}
+
+.aurora span:nth-child(2) {
+  width: 38vw;
+  height: 38vw;
+  top: 28vh;
+  right: -10vw;
+  background: radial-gradient(circle, rgba(232, 83, 92, 0.28), transparent 68%);
+  animation: drift-b 32s ease-in-out infinite;
+}
+
+.aurora span:nth-child(3) {
+  width: 42vw;
+  height: 42vw;
+  bottom: -14vw;
+  left: 22vw;
+  background: radial-gradient(circle, rgba(253, 226, 214, 0.85), transparent 70%);
+  animation: drift-c 38s ease-in-out infinite;
+}
+
+@keyframes drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6vw, 8vh, 0) scale(1.15); }
+}
+
+@keyframes drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.1); }
+  50% { transform: translate3d(-8vw, -6vh, 0) scale(0.95); }
+}
+
+@keyframes drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-5vw, -9vh, 0) scale(1.2); }
+}
+
+/* ── Komponen ───────────────────────────────────────────────────────── */
+
+.wrap {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  .wrap { padding-inline: 2rem; }
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid var(--border);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.card-hover {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s;
+}
+
+.card-hover:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-lift);
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-brand-600);
+}
+
+/* Ornamen garis + wajik di kiri-kanan judul seksi */
+.ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ornament::before,
+.ornament::after {
+  content: "";
+  height: 1px;
+  width: 2.5rem;
+  background: linear-gradient(90deg, transparent, var(--color-brand-600));
+}
+
+.ornament::after {
+  background: linear-gradient(90deg, var(--color-brand-600), transparent);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-brand-600);
+  color: #fff;
+  padding: 0.9rem 1.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 8px 20px -6px rgb(193 18 31 / 0.5);
+  transition: transform 0.25s, background 0.25s;
+}
+
+.btn-primary:hover {
+  background: var(--color-brand-700);
+  transform: translateY(-2px);
+}
+
+.btn-primary:active { transform: translateY(0); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgb(255 255 255 / 0.7);
+  padding: 0.9rem 1.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+.btn-ghost:hover {
+  border-color: var(--color-brand-600);
+  transform: translateY(-2px);
+}
+
+.field {
+  width: 100%;
+  border-radius: 0.85rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.field:focus { border-color: var(--color-brand-600); }
+
+.skeleton {
+  background: linear-gradient(90deg, rgb(27 18 17 / 0.05) 25%, rgb(27 18 17 / 0.09) 37%, rgb(27 18 17 / 0.05) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+  border-radius: 0.75rem;
+}
+
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
