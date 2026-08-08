@@ -14,6 +14,7 @@ npm run db:seed
 npm run dev
 ```
 
+- Deploy : https://saji-nusantara-catering.vercel.app/
 - Situs: http://localhost:3000
 - Admin: http://localhost:3000/admin — kode akses **`admin123`** (ubah lewat `ADMIN_PASSCODE` di `.env`)
 
