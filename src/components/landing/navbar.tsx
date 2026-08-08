@@ -29,7 +29,7 @@ export default function Navbar({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Menandai tautan yang sedang dilihat, tanpa mengubah URL.
+
   useEffect(() => {
     const obs = new IntersectionObserver(
       (entries) => {
@@ -58,7 +58,7 @@ export default function Navbar({
         <nav className="flex items-center justify-between py-3">
           <a href="#beranda" className="flex min-w-0 items-center gap-2.5">
             {logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
+             
               <img src={logo} alt={siteName} className="size-10 shrink-0 rounded-full object-cover" />
             ) : (
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-600 font-[family-name:var(--font-display)] text-sm font-bold text-white">

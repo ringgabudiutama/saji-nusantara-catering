@@ -17,15 +17,13 @@ async function wajibAdmin() {
   if (!(await sudahMasuk())) redirect("/admin/masuk");
 }
 
-/** Landing dan halaman admin ikut disegarkan supaya perubahan langsung terlihat. */
+
 function segarkan() {
   revalidatePath("/");
   revalidatePath("/admin", "layout");
 }
 
-// ── Penyimpanan foto ──────────────────────────────────────────────────
-// Kalau BLOB_READ_WRITE_TOKEN ada (di Vercel), foto disimpan ke Vercel Blob.
-// Kalau tidak ada (dev lokal), foto ditulis ke folder public/uploads.
+
 
 async function simpanFileGambar(file: File, subfolder: string): Promise<string> {
   const ext = (file.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
@@ -44,7 +42,6 @@ async function simpanFileGambar(file: File, subfolder: string): Promise<string> 
   return `/uploads/${subfolder}/${namaFile}`;
 }
 
-// ── Autentikasi ────────────────────────────────────────────────────────
 
 export async function masukAdmin(_prev: Hasil | null, form: FormData): Promise<Hasil> {
   const passcode = String(form.get("passcode") ?? "");
@@ -71,7 +68,7 @@ export async function keluarAdmin() {
   redirect("/admin/masuk");
 }
 
-// ── Pengaturan situs ───────────────────────────────────────────────────
+
 
 export async function simpanPengaturan(_prev: Hasil | null, form: FormData): Promise<Hasil> {
   await wajibAdmin();
@@ -154,7 +151,7 @@ export async function hapusMenu(id: string) {
   segarkan();
 }
 
-// ── Kategori ───────────────────────────────────────────────────────────
+
 
 export async function simpanKategori(_prev: Hasil | null, form: FormData): Promise<Hasil> {
   await wajibAdmin();
@@ -183,7 +180,6 @@ export async function hapusKategori(id: string) {
   segarkan();
 }
 
-// ── Kartu keunggulan ───────────────────────────────────────────────────
 
 export async function simpanFitur(_prev: Hasil | null, form: FormData): Promise<Hasil> {
   await wajibAdmin();

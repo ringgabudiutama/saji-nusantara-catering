@@ -26,7 +26,7 @@ export default function Footer({ s }: { s: Settings }) {
         <div>
           <div className="flex items-center gap-2.5">
             {s.site_logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
+       
               <img src={s.site_logo} alt={s.site_name} className="size-10 shrink-0 rounded-full object-cover" />
             ) : (
               <span className="grid size-10 place-items-center rounded-full bg-brand-600 font-[family-name:var(--font-display)] text-sm font-bold">

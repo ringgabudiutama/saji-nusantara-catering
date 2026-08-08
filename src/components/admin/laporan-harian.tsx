@@ -71,8 +71,8 @@ export default function LaporanHarian({ rows }: { rows: LaporanOrder[] }) {
 
   return (
     <div className="grid gap-4">
-      <div className="card flex flex-wrap items-end gap-3 p-5">
-        <label>
+      <div className="card flex flex-col gap-3 p-5 sm:flex-row sm:flex-wrap sm:items-end">
+        <label className="w-full sm:w-auto">
           <span className="text-xs font-semibold">Pilih tanggal</span>
           <input
             type="date"
@@ -81,11 +81,19 @@ export default function LaporanHarian({ rows }: { rows: LaporanOrder[] }) {
             className="field mt-1.5"
           />
         </label>
-        <button type="button" onClick={unduhCSV} className="btn-ghost">
-          <Download className="size-4" /> Unduh CSV (Excel)
+        <button
+          type="button"
+          onClick={unduhCSV}
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-white/70 px-4 py-3.5 text-sm font-semibold transition-colors hover:border-brand-600 sm:w-auto sm:px-7"
+        >
+          <Download className="size-4 shrink-0" /> Unduh CSV (Excel)
         </button>
-        <button type="button" onClick={() => window.print()} className="btn-primary">
-          <Printer className="size-4" /> Cetak / Simpan PDF
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-4 py-3.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 sm:w-auto sm:px-7"
+        >
+          <Printer className="size-4 shrink-0" /> Cetak / Simpan PDF
         </button>
       </div>
 

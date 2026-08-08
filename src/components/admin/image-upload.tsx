@@ -19,7 +19,7 @@ export default function ImageUpload({
       <span className="text-xs font-semibold">{label}</span>
       <label className="mt-1.5 flex cursor-pointer flex-col items-center gap-2 overflow-hidden rounded-2xl border-2 border-dashed p-4 text-center text-xs text-ink-400 transition-colors hover:border-brand-600 hover:text-brand-600">
         {preview ? (
-          // eslint-disable-next-line @next/next/no-img-element
+        
           <img src={preview} alt="Pratinjau" className="h-32 w-full rounded-xl object-cover" />
         ) : (
           <span className="flex flex-col items-center gap-2 py-4">

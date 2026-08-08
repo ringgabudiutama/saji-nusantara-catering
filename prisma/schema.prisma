@@ -7,8 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// Semua teks, angka, dan foto landing page disimpan di sini.
-/// Admin mengubahnya lewat /admin/pengaturan.
+
 model Setting {
   key       String   @id
   value     String
@@ -49,7 +48,7 @@ model Dish {
   @@map("dishes")
 }
 
-/// Empat kartu keunggulan di pita gelap.
+
 model Feature {
   id          String @id @default(cuid())
   icon        String @default("leaf")
@@ -75,8 +74,7 @@ model Reservation {
   @@map("reservations")
 }
 
-/// Pesanan menu online lewat keranjang di landing page.
-/// Status: MENUNGGU_BAYAR -> MENUNGGU_KONFIRMASI (setelah unggah bukti) -> LUNAS / DIBATALKAN.
+
 model Order {
   id            String      @id @default(cuid())
   code          String      @unique
@@ -98,8 +96,7 @@ model Order {
   @@map("orders")
 }
 
-/// Baris menu di dalam satu pesanan. Nama & harga disalin saat checkout
-/// supaya struk tetap akurat walau menu aslinya diubah/dihapus admin nanti.
+
 model OrderItem {
   id      String @id @default(cuid())
   orderId String

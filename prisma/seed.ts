@@ -12,7 +12,7 @@ async function main() {
   await prisma.reservation.deleteMany();
   await prisma.setting.deleteMany();
 
-  // Isi halaman memakai nilai bawaan supaya form admin langsung terisi.
+  
   await prisma.$transaction(
     Object.entries(DEFAULTS).map(([key, value]) =>
       prisma.setting.create({ data: { key, value } })

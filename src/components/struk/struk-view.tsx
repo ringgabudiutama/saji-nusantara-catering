@@ -162,7 +162,7 @@ export default function StrukView({ order, payment }: { order: StrukOrder; payme
             {order.paymentMethod === "QRIS" ? (
               <div className="mt-4 text-center">
                 {payment.qrisImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
+             
                   <img
                     src={payment.qrisImage}
                     alt="Kode QRIS"
@@ -212,7 +212,7 @@ export default function StrukView({ order, payment }: { order: StrukOrder; payme
                 <span className="text-xs font-semibold">Unggah Bukti Transfer</span>
                 <label className="mt-1.5 flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed p-6 text-center text-xs text-ink-400 transition-colors hover:border-brand-600 hover:text-brand-600">
                   {preview ? (
-                    // eslint-disable-next-line @next/next/no-img-element
+                    
                     <img src={preview} alt="Pratinjau bukti" className="h-32 rounded-xl object-contain" />
                   ) : (
                     <>

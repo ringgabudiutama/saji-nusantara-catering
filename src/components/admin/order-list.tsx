@@ -68,7 +68,7 @@ export default function OrderList({ rows }: { rows: OrderRow[] }) {
     <div className="grid gap-4">
       <div className="card flex flex-wrap items-center gap-3 p-4">
         <UserRound className="size-4 shrink-0 text-brand-600" />
-        <label className="flex-1 text-xs font-semibold text-ink-600">
+        <label className="min-w-0 flex-1 text-xs font-semibold text-ink-600">
           Nama admin bertugas hari ini
           <input
             value={namaAdmin}

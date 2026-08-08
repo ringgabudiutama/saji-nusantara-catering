@@ -1,10 +1,10 @@
-# Saji Nusantara — Landing Page + Panel Admin
+
 
 Satu halaman, semua bagian bisa diklik, dan seluruh isinya diatur dari panel admin.
 
 ---
 
-## Menjalankan
+
 
 ```bash
 npm install
@@ -21,7 +21,7 @@ Butuh Node.js 20 ke atas. Tidak ada aset yang perlu disiapkan — semua foto mem
 
 ---
 
-## Apa yang bisa diubah admin
+
 
 | Halaman admin | Mengatur bagian mana di landing |
 |---|---|
@@ -34,13 +34,13 @@ Simpan sekali, `revalidatePath("/")` jalan, landing page langsung ikut berubah. 
 
 ---
 
-## Yang bisa diklik di landing
+
 
 Menu navigasi menggulir mulus ke bagiannya dan tautan yang sedang dilihat ikut menyala. Tombol hero menuju menu dan formulir reservasi. Tombol kategori menyaring kartu dengan animasi. Kartu hidangan membuka detail, ikon hati menyimpan favorit. Alamat membuka Google Maps, nomor telepon memicu panggilan, WhatsApp dan Instagram membuka tab baru. Formulir reservasi benar-benar menyimpan ke database.
 
 ---
 
-## Struktur
+
 
 ```
 prisma/schema.prisma      5 tabel: settings, categories, dishes, features, reservations
@@ -60,13 +60,13 @@ src/middleware.ts         penjaga rute /admin
 
 ---
 
-## Deploy ke Vercel
+
 
 SQLite tidak jalan di Vercel. Ganti provider di `schema.prisma` ke `postgresql`, buat database di Vercel Storage / Neon / Supabase, isi `DATABASE_URL`, `ADMIN_PASSCODE`, dan `ADMIN_SECRET` di environment variables, lalu `npx prisma migrate deploy`. Script `build` sudah menjalankan `prisma generate`.
 
 ---
 
-## Catatan jujur
+
 
 Kode akses admin berupa satu passcode di `.env`, bukan sistem akun berbilang pengguna. Cukup untuk satu pemilik warung; kalau nanti butuh beberapa staf dengan hak berbeda, ganti ke Auth.js.
 

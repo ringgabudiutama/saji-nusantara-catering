@@ -6,7 +6,7 @@ import { motion, useInView } from "framer-motion";
 import { Play } from "lucide-react";
 import type { Settings } from "@/lib/settings";
 
-/** Angka statistik ikut menghitung naik kalau isinya memang angka. */
+
 function Statistik({ value, label }: { value: string; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
