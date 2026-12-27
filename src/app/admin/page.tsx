@@ -1,69 +1,59 @@
 import Link from "next/link";
-import { CalendarCheck, Sparkles, UtensilsCrossed } from "lucide-react";
-import { prisma } from "@/lib/prisma";
-import { tanggal } from "@/lib/utils";
+import { CalendarCheck, ShoppingBag, UtensilsCrossed, Wallet } from "lucide-react";
 import PageHead from "@/components/admin/page-head";
+import { LencanaPesanan, LencanaReservasi } from "@/components/struk/lencana";
+import { wajibMasuk } from "@/lib/auth";
+import { ambilPesanan, ambilReservasi } from "@/lib/data-admin";
+import { prisma } from "@/lib/prisma";
+import { rupiah, tanggal } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminBeranda() {
-  const [menu, kategori, fitur, baru, terakhir] = await Promise.all([
-    prisma.dish.count(),
-    prisma.category.count(),
-    prisma.feature.count(),
-    prisma.reservation.count({ where: { status: "BARU" } }),
-    prisma.reservation.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
-  ]);
+  await wajibMasuk();
+  const [menu, pesanan, reservasi] = await Promise.all([prisma.dish.count({ where: { isAvailable: true } }), ambilPesanan(), ambilReservasi()]);
+  const perlu = pesanan.filter((o) => o.status === "MENUNGGU_KONFIRMASI").length;
+  const lunas = pesanan.filter((o) => o.status === "LUNAS").reduce((s, o) => s + o.total, 0);
 
   const kartu = [
-    { label: "Menu terdaftar", value: menu, note: `${kategori} kategori`, href: "/admin/menu", icon: UtensilsCrossed },
-    { label: "Kartu keunggulan", value: fitur, note: "tampil di pita gelap", href: "/admin/fitur", icon: Sparkles },
-    { label: "Reservasi baru", value: baru, note: "belum dikonfirmasi", href: "/admin/reservasi", icon: CalendarCheck },
+    { label: "Perlu dikonfirmasi", value: perlu, note: "pesanan sudah dibayar", href: "/admin/pesanan", icon: ShoppingBag },
+    { label: "Reservasi baru", value: reservasi.filter((r) => r.status === "BARU").length, note: "belum dikonfirmasi", href: "/admin/reservasi", icon: CalendarCheck },
+    { label: "Penjualan lunas", value: rupiah(lunas), note: "semua waktu", href: "/admin/laporan", icon: Wallet },
+    { label: "Menu tampil", value: menu, note: "di halaman depan", href: "/admin/menu", icon: UtensilsCrossed },
   ];
+  const kotak = "card overflow-hidden";
 
   return (
     <>
-      <PageHead
-        title="Ringkasan"
-        note="Setiap perubahan di sini langsung terlihat di landing page tanpa perlu menyentuh kode."
-      />
-
-      <div className="grid gap-4 sm:grid-cols-3">
+      <PageHead title="Ringkasan" note="Yang perlu dikerjakan hari ini." />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kartu.map((k) => (
-          <Link key={k.label} href={k.href} className="card card-hover p-6">
+          <Link key={k.label} href={k.href} className="card card-hover p-5">
             <k.icon className="size-6 text-brand-600" />
-            <p className="mt-5 font-[family-name:var(--font-display)] text-3xl font-bold">{k.value}</p>
-            <p className="mt-1 text-sm font-semibold">{k.label}</p>
-            <p className="mt-0.5 text-xs text-ink-400">{k.note}</p>
+            <p className="mt-4 text-2xl font-extrabold tracking-tight">{k.value}</p>
+            <p className="mt-1 font-semibold">{k.label}</p>
+            <p className="text-sm text-ink-400">{k.note}</p>
           </Link>
         ))}
       </div>
-
-      <section className="card mt-6 p-6">
-        <h2 className="text-base font-bold">Reservasi terakhir</h2>
-
-        {terakhir.length === 0 ? (
-          <p className="mt-4 text-sm text-ink-400">Belum ada reservasi masuk.</p>
-        ) : (
-          <ul className="mt-4 divide-y">
-            {terakhir.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                <span>
-                  <span className="font-semibold">{r.name}</span>
-                  <span className="ml-2 text-xs text-ink-400">
-                    {tanggal(r.date)} · {r.time} · {r.guests} orang
-                  </span>
-                </span>
-                <span className="rounded-full bg-brand-50 px-3 py-1 text-[10px] font-bold text-brand-700">{r.status}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <Link href="/admin/reservasi" className="mt-5 inline-block text-sm font-semibold text-brand-600">
-          Lihat semua reservasi →
-        </Link>
-      </section>
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
+        <section className={kotak}>
+          <h2 className="border-b px-5 py-4 text-lg">Pesanan terakhir</h2>
+          {pesanan.length === 0 ? <p className="p-5 text-ink-600">Belum ada pesanan.</p> : (
+            <ul className="divide-y">{pesanan.slice(0, 5).map((o) => (
+              <li key={o.id} className="flex items-center justify-between gap-3 px-5 py-3.5"><span><b>{o.name}</b><span className="block text-sm text-ink-400">{o.code}, {rupiah(o.total)}</span></span><LencanaPesanan status={o.status} /></li>
+            ))}</ul>
+          )}
+        </section>
+        <section className={kotak}>
+          <h2 className="border-b px-5 py-4 text-lg">Reservasi terakhir</h2>
+          {reservasi.length === 0 ? <p className="p-5 text-ink-600">Belum ada reservasi.</p> : (
+            <ul className="divide-y">{reservasi.slice(0, 5).map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-3 px-5 py-3.5"><span><b>{r.name}</b><span className="block text-sm text-ink-400">{tanggal(r.date)}, {r.time}, {r.guests} orang</span></span><LencanaReservasi status={r.status} /></li>
+            ))}</ul>
+          )}
+        </section>
+      </div>
     </>
   );
 }

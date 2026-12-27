@@ -51,7 +51,7 @@ export default function ReservationList({ rows }: { rows: ReservationRow[] }) {
               {r.note && <p className="mt-2 text-xs italic text-ink-600">&ldquo;{r.note}&rdquo;</p>}
             </div>
 
-            <span className={cn("rounded-full px-3 py-1 text-[10px] font-bold tracking-wider", WARNA[r.status])}>
+            <span className={cn("rounded-full px-3 py-1 text-xs font-bold tracking-wider", WARNA[r.status])}>
               {r.status}
             </span>
           </div>
@@ -62,10 +62,9 @@ export default function ReservationList({ rows }: { rows: ReservationRow[] }) {
                 key={s}
                 type="button"
                 onClick={() => {
-                  ubahStatusReservasi(r.id, s);
-                  toast.success(`Status diubah ke ${s.toLowerCase()}`);
+                  ubahStatusReservasi(r.id, s).then((h) => (h.ok ? toast.success : toast.error)(h.pesan));
                 }}
-                className="rounded-full border px-4 py-1.5 text-[11px] font-semibold transition-colors hover:border-brand-600 hover:text-brand-600"
+                className="rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors hover:border-brand-600 hover:text-brand-600"
               >
                 Tandai {s.toLowerCase()}
               </button>
@@ -74,7 +73,7 @@ export default function ReservationList({ rows }: { rows: ReservationRow[] }) {
               href={`https://wa.me/${r.phone.replace(/^0/, "62").replace(/\D/g, "")}`}
               target="_blank"
               rel="noreferrer"
-              className="ml-auto rounded-full bg-brand-600 px-4 py-1.5 text-[11px] font-semibold text-white"
+              className="ml-auto rounded-full bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white"
             >
               Hubungi WhatsApp
             </a>

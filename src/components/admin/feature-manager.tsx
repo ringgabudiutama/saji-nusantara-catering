@@ -51,7 +51,7 @@ export default function FeatureManager({ items }: { items: FeatureRow[] }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => { if (confirm("Hapus kartu ini?")) { hapusFitur(f.id); toast.success("Kartu dihapus"); } }}
+                  onClick={() => { if (confirm("Hapus kartu ini?")) { hapusFitur(f.id).then((h) => (h.ok ? toast.success : toast.error)(h.pesan)); } }}
                   aria-label="Hapus"
                   className="grid size-8 place-items-center rounded-full border text-brand-600 hover:border-brand-600"
                 >

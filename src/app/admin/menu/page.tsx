@@ -1,3 +1,5 @@
+import { wajibMasuk } from "@/lib/auth";
+import { fotoMenu } from "@/lib/foto";
 import { prisma } from "@/lib/prisma";
 import PageHead from "@/components/admin/page-head";
 import MenuManager from "@/components/admin/menu-manager";
@@ -5,6 +7,7 @@ import MenuManager from "@/components/admin/menu-manager";
 export const dynamic = "force-dynamic";
 
 export default async function AdminMenuPage() {
+  await wajibMasuk();
   const [dishes, categories] = await Promise.all([
     prisma.dish.findMany({
       include: { category: { select: { name: true } } },
@@ -18,8 +21,8 @@ export default async function AdminMenuPage() {
 
   return (
     <>
-      <PageHead title="Menu" note="Tambah, ubah, atau sembunyikan hidangan yang tampil di landing page." />
-      <MenuManager dishes={dishes} categories={categories} />
+      <PageHead title="Menu" note="Tambah, ubah, atau sembunyikan hidangan yang tampil di halaman depan." />
+      <MenuManager dishes={dishes.map((d) => ({ ...d, image: fotoMenu(d.image) }))} categories={categories} />
     </>
   );
 }

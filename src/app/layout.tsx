@@ -1,30 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import "./globals.css";
 
-const serif = Playfair_Display({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
-const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const poppins = localFont({
+  src: [
+    { path: "../fonts/poppins-400.woff2", weight: "400" },
+    { path: "../fonts/poppins-500.woff2", weight: "500" },
+    { path: "../fonts/poppins-600.woff2", weight: "600" },
+    { path: "../fonts/poppins-700.woff2", weight: "700" },
+    { path: "../fonts/poppins-800.woff2", weight: "800" },
+  ],
+  variable: "--font-poppins",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "Saji Nusantara — Restoran & Catering",
-  description: "Masakan rumah yang dimasak hari ini juga. Reservasi meja dan pesan catering acara.",
+  metadataBase: new URL("https://saji-nusantara-catering.vercel.app"),
+  title: { default: "Saji Nusantara, restoran dan katering", template: "%s | Saji Nusantara" },
+  description: "Masakan rumah yang dimasak hari ini. Pesan makanan, reservasi meja, dan katering acara di Malang.",
+  openGraph: { images: ["/foto/koki.jpg"] },
 };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#4a030c" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
-      <body className={`${serif.variable} ${sans.variable}`}>
-        <div className="aurora" aria-hidden>
-          <span />
-          <span />
-          <span />
-        </div>
+    <html lang="id" data-scroll-behavior="smooth" className={poppins.variable}>
+      <body>
         {children}
         <Toaster position="top-center" richColors />
       </body>

@@ -1,7 +1,7 @@
 export const NAV_LINKS = [
-  { id: "beranda", label: "Beranda" },
-  { id: "menu", label: "Menu" },
-  { id: "tentang", label: "Tentang" },
-  { id: "reservasi", label: "Reservasi" },
-  { id: "kontak", label: "Kontak" },
+  { href: "/#beranda", label: "Beranda" },
+  { href: "/#menu", label: "Menu" },
+  { href: "/#katering", label: "Katering acara" },
+  { href: "/#reservasi", label: "Reservasi" },
+  { href: "/pesanan", label: "Cek pesanan" },
 ] as const;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ImagePlus } from "lucide-react";
+import { kecilkanFoto } from "@/lib/kecilkan";
 
 export default function ImageUpload({
   name,
@@ -32,9 +33,15 @@ export default function ImageUpload({
           type="file"
           accept="image/*"
           className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) setPreview(URL.createObjectURL(file));
+          onChange={async (e) => {
+            const input = e.currentTarget;
+            const file = input.files?.[0];
+            if (!file) return;
+            const kecil = await kecilkanFoto(file);
+            const isi = new DataTransfer();
+            isi.items.add(kecil);
+            input.files = isi.files;
+            setPreview(URL.createObjectURL(kecil));
           }}
         />
       </label>

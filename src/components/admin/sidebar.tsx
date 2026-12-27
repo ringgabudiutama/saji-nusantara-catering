@@ -23,7 +23,7 @@ const LINKS = [
   { href: "/admin", label: "Ringkasan", icon: LayoutDashboard },
   { href: "/admin/menu", label: "Menu", icon: UtensilsCrossed },
   { href: "/admin/pesanan", label: "Pesanan", icon: ShoppingBag },
-  { href: "/admin/laporan", label: "Laporan Harian", icon: FileText },
+  { href: "/admin/laporan", label: "Laporan", icon: FileText },
   { href: "/admin/fitur", label: "Keunggulan", icon: Sparkles },
   { href: "/admin/reservasi", label: "Reservasi", icon: CalendarCheck },
   { href: "/admin/pengaturan", label: "Isi halaman", icon: Settings },
@@ -80,7 +80,7 @@ export default function Sidebar() {
     <aside className="lg:sticky lg:top-6 lg:h-fit">
       {/* Mobile: bar ringkas + tombol titik tiga */}
       <div className="card flex items-center justify-between p-3 lg:hidden">
-        <p className="px-2 text-xs font-bold uppercase tracking-[0.2em] text-ink-400">Panel Admin</p>
+        <p className="px-2 text-sm font-bold text-ink-400">Halaman admin</p>
         <button
           type="button"
           onClick={() => setBuka((v) => !v)}
@@ -100,8 +100,8 @@ export default function Sidebar() {
 
       {/* Desktop: sidebar penuh selalu terlihat */}
       <div className="card hidden p-4 lg:block">
-        <p className="px-3 pb-3 pt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-ink-400">
-          Panel Admin
+        <p className="px-3 pb-3 pt-1 text-sm font-bold text-ink-400">
+          Halaman admin
         </p>
         {isiNav}
       </div>

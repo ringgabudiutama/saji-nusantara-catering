@@ -1,277 +1,137 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  Bike,
-  CheckCircle2,
-  Clock3,
-  Copy,
-  Landmark,
-  MapPin,
-  QrCode,
-  ReceiptText,
-  Store,
-  UploadCloud,
-  XCircle,
-} from "lucide-react";
+import { startTransition, useActionState, useEffect, useState, useTransition } from "react";
+import { Check, Copy, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
-import { unggahBuktiTransfer } from "@/app/actions";
+import { masukCoba, simulasiBayar, unggahBuktiTransfer } from "@/app/actions";
+import { kecilkanFoto } from "@/lib/kecilkan";
 import { cn, rupiah, tanggal } from "@/lib/utils";
+import Cetak from "./cetak";
+import { LencanaPesanan } from "./lencana";
+import SegarOtomatis from "./segar-otomatis";
 
-export type StrukItem = { id: string; name: string; price: number; qty: number };
-
-export type StrukOrder = {
-  id: string;
-  code: string;
-  name: string;
-  phone: string;
-  note: string | null;
-  orderType: string;
-  address: string | null;
-  paymentMethod: string;
-  total: number;
-  proofImage: string | null;
-  status: string;
-  createdAt: string;
-  items: StrukItem[];
+type StrukOrder = {
+  code: string; name: string; phone: string; note: string | null; orderType: string; address: string | null; paymentMethod: string;
+  total: number; proofImage: string | null; status: string; createdAt: string; items: { id: string; name: string; price: number; qty: number }[];
 };
+type StrukPayment = { qrisImage: string; bankName: string; accountNumber: string; accountHolder: string; contoh: boolean };
 
-export type StrukPayment = {
-  qrisImage: string;
-  bankName: string;
-  accountNumber: string;
-  accountHolder: string;
-};
-
-const STATUS_META: Record<string, { label: string; warna: string; icon: typeof Clock3 }> = {
-  MENUNGGU_BAYAR: { label: "Menunggu Pembayaran", warna: "bg-amber-100 text-amber-700", icon: Clock3 },
-  MENUNGGU_KONFIRMASI: { label: "Menunggu Konfirmasi Admin", warna: "bg-blue-100 text-blue-700", icon: Clock3 },
-  LUNAS: { label: "Lunas", warna: "bg-emerald-100 text-emerald-700", icon: CheckCircle2 },
-  DIBATALKAN: { label: "Dibatalkan", warna: "bg-ink-900/10 text-ink-400", icon: XCircle },
-};
+const LANGKAH = ["Dipesan", "Dibayar", "Dikonfirmasi"];
 
 export default function StrukView({ order, payment }: { order: StrukOrder; payment: StrukPayment }) {
-  const [state, action, pending] = useActionState(unggahBuktiTransfer, null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const meta = STATUS_META[order.status] ?? STATUS_META.MENUNGGU_BAYAR;
-
-  useEffect(() => {
-    if (!state) return;
-    state.ok ? toast.success(state.pesan) : toast.error(state.pesan);
-  }, [state]);
-
-  const salinRekening = async () => {
-    await navigator.clipboard.writeText(payment.accountNumber);
-    toast.success("Nomor rekening disalin.");
-  };
+  const tahap = { MENUNGGU_BAYAR: 1, MENUNGGU_KONFIRMASI: 2, LUNAS: 3 }[order.status] ?? 0;
+  const subtotal = order.items.reduce((s, it) => s + it.price * it.qty, 0);
+  const baris = [
+    ["Nama", order.name], ["Nomor HP", order.phone], ["Cara ambil", order.orderType === "DELIVERY" ? "Diantar" : "Makan di tempat"],
+    ...(order.address ? [["Alamat", order.address]] : []), ...(order.note ? [["Catatan", order.note]] : []),
+    ["Bayar pakai", order.paymentMethod === "QRIS" ? "QRIS" : "Transfer bank"],
+  ];
 
   return (
-    <div className="wrap grid min-h-svh place-items-center py-16">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="w-full max-w-lg"
-      >
-        <div className="card overflow-hidden">
-          <div className="bg-[var(--band)] px-6 py-7 text-center text-white">
-            <span className="mx-auto grid size-12 place-items-center rounded-full bg-white/10">
-              <ReceiptText className="size-5" />
-            </span>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/50">Struk Pesanan</p>
-            <p className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold">{order.code}</p>
-            <p className="mt-1 text-xs text-white/40">{tanggal(order.createdAt)}</p>
-          </div>
+    <div className="mx-auto grid max-w-5xl items-start gap-6 lg:grid-cols-2">
+      {order.status === "MENUNGGU_KONFIRMASI" && <SegarOtomatis />}
 
-          <div className="p-6">
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold",
-                meta.warna
-              )}
-            >
-              <meta.icon className="size-3.5" /> {meta.label}
-            </span>
-
-            <div className="mt-5 grid gap-2 text-sm">
-              <div className="flex justify-between text-ink-400">
-                <span>Nama</span>
-                <span className="font-medium text-ink-900">{order.name}</span>
-              </div>
-              <div className="flex justify-between text-ink-400">
-                <span>Nomor HP</span>
-                <span className="font-medium text-ink-900">{order.phone}</span>
-              </div>
-              <div className="flex justify-between text-ink-400">
-                <span>Cara ambil</span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-ink-900">
-                  {order.orderType === "DELIVERY" ? <Bike className="size-3.5" /> : <Store className="size-3.5" />}
-                  {order.orderType === "DELIVERY" ? "Diantar" : "Makan di Tempat"}
-                </span>
-              </div>
-              {order.orderType === "DELIVERY" && order.address && (
-                <div className="flex justify-between gap-4 text-ink-400">
-                  <span className="inline-flex items-center gap-1.5 shrink-0">
-                    <MapPin className="size-3.5" /> Alamat
-                  </span>
-                  <span className="text-right font-medium text-ink-900">{order.address}</span>
-                </div>
-              )}
-              {order.note && (
-                <div className="flex justify-between gap-4 text-ink-400">
-                  <span>Catatan</span>
-                  <span className="text-right font-medium italic text-ink-900">&ldquo;{order.note}&rdquo;</span>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-5 grid gap-2.5 border-t pt-4">
-              {order.items.map((it) => (
-                <div key={it.id} className="flex items-center justify-between text-sm">
-                  <span className="text-ink-600">
-                    {it.qty}× {it.name}
-                  </span>
-                  <span className="font-medium">{rupiah(it.price * it.qty)}</span>
-                </div>
+      <article className="card overflow-hidden">
+        <header className="bg-brand-600 px-6 py-7 text-white">
+          <p className="text-[#ffdedb]">Struk pesanan, {tanggal(order.createdAt)}</p>
+          <h1 className="mt-1 text-3xl">{order.code}</h1>
+        </header>
+        <div className="p-6">
+          <LencanaPesanan status={order.status} />
+          {tahap > 0 && (
+            <ol className="mt-5 grid grid-cols-3 gap-2 text-sm font-semibold">
+              {LANGKAH.map((l, i) => (
+                <li key={l} className={cn("border-t-4 pt-2", i < tahap ? "border-brand-600" : "text-ink-400")}><span className="flex items-center gap-1.5">{i < tahap && <Check className="size-4 text-brand-600" />}{l}</span></li>
               ))}
-              {order.orderType === "DELIVERY" && (
-                <div className="flex items-center justify-between text-sm text-ink-600">
-                  <span>Ongkir (estimasi)</span>
-                  <span className="font-medium">
-                    {rupiah(order.total - order.items.reduce((s, it) => s + it.price * it.qty, 0))}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-4 flex items-center justify-between border-t pt-4">
-              <span className="text-sm font-bold">Total</span>
-              <span className="font-[family-name:var(--font-display)] text-2xl font-bold text-brand-600">
-                {rupiah(order.total)}
-              </span>
-            </div>
-          </div>
+            </ol>
+          )}
+          <dl className="mt-6 grid gap-2.5 text-[15px]">{baris.map(([k, v]) => <div key={k} className="flex justify-between gap-6"><dt className="shrink-0 text-ink-400">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>)}</dl>
+          <ul className="mt-5 grid gap-2.5 border-t pt-5 text-[15px]">
+            {order.items.map((it) => <li key={it.id} className="flex justify-between gap-6"><span>{it.qty} x {it.name}</span><span className="font-semibold">{rupiah(it.price * it.qty)}</span></li>)}
+            {order.orderType === "DELIVERY" && <li className="flex justify-between"><span>Ongkir</span><span className="font-semibold">{order.total > subtotal ? rupiah(order.total - subtotal) : "Gratis"}</span></li>}
+          </ul>
+          <p className="mt-5 flex items-center justify-between border-t pt-5"><b>Total</b><b className="text-3xl font-extrabold tracking-tight text-brand-600">{rupiah(order.total)}</b></p>
         </div>
+      </article>
 
-        {order.status === "MENUNGGU_BAYAR" && (
-          <div className="card mt-4 p-6">
-            <h3 className="text-sm font-bold">Instruksi Pembayaran</h3>
+      <div className="tanpa-cetak grid gap-4">
+        {order.status === "MENUNGGU_BAYAR" && <Bayar order={order} payment={payment} />}
 
-            {order.paymentMethod === "QRIS" ? (
-              <div className="mt-4 text-center">
-                {payment.qrisImage ? (
-             
-                  <img
-                    src={payment.qrisImage}
-                    alt="Kode QRIS"
-                    className="mx-auto h-56 w-56 rounded-2xl border object-contain p-2"
-                  />
-                ) : (
-                  <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed p-8 text-xs text-ink-400">
-                    <QrCode className="size-8" />
-                    Admin belum mengunggah gambar QRIS.
-                  </div>
-                )}
-                <p className="mt-3 text-xs text-ink-400">
-                  Scan lewat aplikasi e-wallet atau m-banking, lalu bayar tepat sesuai total.
-                </p>
-              </div>
-            ) : (
-              <div className="mt-4 rounded-2xl bg-brand-50 p-4">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-full bg-white">
-                    <Landmark className="size-4 text-brand-600" />
-                  </span>
-                  <div>
-                    <p className="text-xs text-ink-400">{payment.bankName}</p>
-                    <p className="text-sm font-bold tracking-wide">{payment.accountNumber}</p>
-                    <p className="text-xs text-ink-600">a.n. {payment.accountHolder}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={salinRekening}
-                    aria-label="Salin nomor rekening"
-                    className="ml-auto grid size-9 place-items-center rounded-full border hover:border-brand-600 hover:text-brand-600"
-                  >
-                    <Copy className="size-3.5" />
-                  </button>
-                </div>
-              </div>
+        {order.status === "MENUNGGU_KONFIRMASI" && (
+          <section className="card p-6">
+            <h2 className="text-xl">Pembayaran sedang dicek</h2>
+            <p className="mt-2 leading-relaxed text-ink-600">Status di struk ini berubah sendiri begitu admin mengonfirmasi.</p>
+            {order.proofImage === "ADA" && <img src={`/bukti/${order.code}`} alt="Bukti pembayaranmu" className="mt-4 max-h-56 rounded-xl border object-contain" />}
+            {payment.contoh && (
+              <form action={masukCoba} className="mt-5 rounded-xl bg-cream-100 p-4">
+                <input type="hidden" name="tujuan" value="/admin/pesanan" />
+                <p className="font-semibold">Mau lihat dari sisi pemilik?</p>
+                <p className="mt-1 text-[15px] leading-relaxed text-ink-600">Buka mode coba admin, lalu tandai pesanan ini lunas.</p>
+                <button className="btn-kunyit mt-3">Coba sebagai admin</button>
+              </form>
             )}
-
-            <p className="mt-4 text-center text-sm">
-              Jumlah yang harus dibayar:{" "}
-              <span className="font-bold text-brand-600">{rupiah(order.total)}</span>
-            </p>
-
-            <form action={action} className="mt-5 border-t pt-5">
-              <input type="hidden" name="orderId" value={order.id} />
-              <div>
-                <span className="text-xs font-semibold">Unggah Bukti Transfer</span>
-                <label className="mt-1.5 flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed p-6 text-center text-xs text-ink-400 transition-colors hover:border-brand-600 hover:text-brand-600">
-                  {preview ? (
-                    
-                    <img src={preview} alt="Pratinjau bukti" className="h-32 rounded-xl object-contain" />
-                  ) : (
-                    <>
-                      <UploadCloud className="size-6" />
-                      Ketuk untuk pilih foto bukti transfer
-                    </>
-                  )}
-                  <input
-                    name="bukti"
-                    type="file"
-                    accept="image/*"
-                    required
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) setPreview(URL.createObjectURL(file));
-                    }}
-                  />
-                </label>
-              </div>
-
-              <button
-                type="submit"
-                disabled={pending}
-                className="btn-primary mt-4 w-full justify-center disabled:opacity-60"
-              >
-                {pending ? "Mengunggah…" : "Kirim Bukti Transfer"}
-              </button>
-            </form>
-          </div>
+          </section>
         )}
 
-        {order.status === "MENUNGGU_KONFIRMASI" && order.proofImage && (
-          <div className="card mt-4 p-6 text-center">
-            <h3 className="text-sm font-bold">Bukti Transfer Terkirim</h3>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={order.proofImage}
-              alt="Bukti transfer"
-              className="mx-auto mt-3 h-40 rounded-xl border object-contain"
-            />
-            <p className="mt-3 text-xs text-ink-400">
-              Admin sedang memeriksa pembayaranmu. Halaman ini otomatis berubah jadi &ldquo;Lunas&rdquo; setelah dikonfirmasi.
-            </p>
-          </div>
-        )}
+        {order.status === "LUNAS" && <section className="card p-6"><h2 className="text-xl">Lunas, terima kasih</h2><p className="mt-2 leading-relaxed text-ink-600">{order.orderType === "DELIVERY" ? "Dapur mulai menyiapkan pesananmu untuk diantar." : "Tunjukkan struk ini ke kasir saat datang."}</p></section>}
+        {order.status === "DIBATALKAN" && <section className="card p-6"><h2 className="text-xl">Pesanan ini dibatalkan</h2><p className="mt-2 text-ink-600">Kamu bisa memesan lagi kapan saja.</p></section>}
 
-        {order.status === "LUNAS" && (
-          <div className="card mt-4 p-6 text-center">
-            <CheckCircle2 className="mx-auto size-9 text-emerald-600" />
-            <p className="mt-2 text-sm font-bold text-emerald-700">Pembayaran lunas, terima kasih!</p>
-            <p className="mt-1 text-xs text-ink-400">Tunjukkan struk ini ke kasir bila diperlukan.</p>
-          </div>
-        )}
-
-        <Link href="/#menu" className="btn-ghost mt-4 w-full justify-center">
-          Pesan Menu Lainnya
-        </Link>
-      </motion.div>
+        <div className="flex flex-wrap gap-3"><Cetak /><Link href="/#menu" className="btn-ghost flex-1">Pesan lagi</Link></div>
+      </div>
     </div>
+  );
+}
+
+function Bayar({ order, payment }: { order: StrukOrder; payment: StrukPayment }) {
+  const [state, action, pending] = useActionState(unggahBuktiTransfer, null);
+  const [foto, setFoto] = useState<{ file: File; url: string } | null>(null);
+  const [simulasi, jalankan] = useTransition();
+
+  useEffect(() => {
+    if (state) (state.ok ? toast.success : toast.error)(state.pesan);
+  }, [state]);
+
+  const kirim = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!foto) return void toast.error("Pilih foto bukti pembayaran dulu.");
+    const d = new FormData();
+    d.set("code", order.code);
+    d.set("bukti", foto.file);
+    startTransition(() => action(d));
+  };
+
+  if (payment.contoh) {
+    return (
+      <section className="card p-6">
+        <h2 className="text-xl">Bayar {rupiah(order.total)}</h2>
+        <p className="mt-2 leading-relaxed text-ink-600">Ini restoran contoh untuk portofolio, jadi jangan kirim uang sungguhan. Tekan tombol ini untuk melanjutkan alurnya.</p>
+        <button type="button" disabled={simulasi} className="btn-primary mt-5 w-full !py-3.5" onClick={() => jalankan(async () => { const h = await simulasiBayar(order.code); (h.ok ? toast.success : toast.error)(h.pesan); })}>
+          {simulasi ? "Memproses…" : "Simulasikan pembayaran"}
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <section className="card p-6">
+      <h2 className="text-xl">Bayar {rupiah(order.total)}</h2>
+      {order.paymentMethod === "QRIS" && payment.qrisImage ? (
+        <><img src={payment.qrisImage} alt="Kode QRIS" className="mx-auto mt-4 size-60 rounded-xl border object-contain p-2" /><p className="mt-3 text-ink-600">Pindai dari aplikasi bank atau dompet digital.</p></>
+      ) : (
+        <div className="mt-4 flex items-center justify-between gap-4 rounded-xl bg-cream-100 p-4">
+          <p><span className="text-ink-600">{payment.bankName}</span><b className="block text-lg">{payment.accountNumber}</b><span className="text-ink-600">a.n. {payment.accountHolder}</span></p>
+          <button type="button" className="btn-ghost !px-3" aria-label="Salin nomor rekening" onClick={async () => { await navigator.clipboard.writeText(payment.accountNumber); toast.success("Nomor rekening disalin."); }}><Copy className="size-4" /></button>
+        </div>
+      )}
+      <form onSubmit={kirim} className="mt-5 border-t pt-5">
+        <label className="flex flex-col items-center gap-2 rounded-xl border-2 border-dashed p-6 text-center text-ink-600 hover:border-brand-600">
+          {foto ? <img src={foto.url} alt="Bukti yang dipilih" className="h-40 rounded-lg object-contain" /> : <><UploadCloud className="size-7 text-brand-600" /> Pilih foto bukti pembayaran</>}
+          <input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; const kecil = await kecilkanFoto(f); setFoto({ file: kecil, url: URL.createObjectURL(kecil) }); }} />
+        </label>
+        <button disabled={pending} className="btn-primary mt-4 w-full">{pending ? "Mengirim…" : "Kirim bukti pembayaran"}</button>
+      </form>
+    </section>
   );
 }

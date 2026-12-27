@@ -14,8 +14,6 @@ export type DishRow = {
   description: string;
   price: number;
   image: string;
-  rating: number;
-  ratingCount: number;
   isPopular: boolean;
   isAvailable: boolean;
   order: number;
@@ -24,6 +22,8 @@ export type DishRow = {
 };
 
 export type CatRow = { id: string; name: string; _count: { dishes: number } };
+
+const kabari = (h: { ok: boolean; pesan: string }) => (h.ok ? toast.success : toast.error)(h.pesan);
 
 export default function MenuManager({ dishes, categories }: { dishes: DishRow[]; categories: CatRow[] }) {
   const [edit, setEdit] = useState<DishRow | null>(null);
@@ -68,7 +68,7 @@ export default function MenuManager({ dishes, categories }: { dishes: DishRow[];
       {/* Kategori */}
       <section className="card mb-6 p-5">
         <h2 className="text-base font-bold">Kategori</h2>
-        <p className="mt-1 text-xs text-ink-400">Kategori muncul sebagai tombol filter di landing page.</p>
+        <p className="mt-1 text-xs text-ink-400">Kategori muncul sebagai tombol filter di halaman depan.</p>
 
         <div className="mt-4 flex flex-wrap gap-2">
           {categories.map((c) => (
@@ -79,8 +79,7 @@ export default function MenuManager({ dishes, categories }: { dishes: DishRow[];
                 type="button"
                 onClick={() => {
                   if (confirm(`Hapus kategori "${c.name}" beserta ${c._count.dishes} menu di dalamnya?`)) {
-                    hapusKategori(c.id);
-                    toast.success("Kategori dihapus");
+                    hapusKategori(c.id).then(kabari);
                   }
                 }}
                 aria-label={`Hapus ${c.name}`}
@@ -135,8 +134,7 @@ export default function MenuManager({ dishes, categories }: { dishes: DishRow[];
                 type="button"
                 onClick={() => {
                   if (confirm(`Hapus menu "${d.name}"?`)) {
-                    hapusMenu(d.id);
-                    toast.success("Menu dihapus");
+                    hapusMenu(d.id).then(kabari);
                   }
                 }}
                 aria-label={`Hapus ${d.name}`}
@@ -191,16 +189,6 @@ export default function MenuManager({ dishes, categories }: { dishes: DishRow[];
                 <ImageUpload name="imageFile" currentValue={edit?.image} label="Foto menu" />
                 <input type="hidden" name="currentImage" value={edit?.image ?? ""} />
               </div>
-
-              <label>
-                <span className="text-xs font-semibold">Rating (1–5)</span>
-                <input name="rating" type="number" step="0.1" min={1} max={5} defaultValue={edit?.rating ?? 5} className="field mt-1.5" />
-              </label>
-
-              <label>
-                <span className="text-xs font-semibold">Jumlah ulasan</span>
-                <input name="ratingCount" type="number" min={0} defaultValue={edit?.ratingCount ?? 0} className="field mt-1.5" />
-              </label>
 
               <label>
                 <span className="text-xs font-semibold">Urutan tampil</span>

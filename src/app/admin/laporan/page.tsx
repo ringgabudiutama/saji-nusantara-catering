@@ -1,19 +1,18 @@
-import { prisma } from "@/lib/prisma";
+import { wajibMasuk } from "@/lib/auth";
+import { ambilPesanan } from "@/lib/data-admin";
 import PageHead from "@/components/admin/page-head";
 import LaporanHarian from "@/components/admin/laporan-harian";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminLaporanPage() {
-  const rows = await prisma.order.findMany({
-    orderBy: { createdAt: "desc" },
-    include: { items: { select: { id: true, name: true, price: true, qty: true } } },
-  });
+  await wajibMasuk();
+  const rows = await ambilPesanan();
 
   return (
     <>
-      <PageHead title="Laporan Harian" note="Rekap penjualan per hari, siap diunduh untuk arsip atau laporan ke atasan." />
-      <LaporanHarian rows={rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }))} />
+      <PageHead title="Laporan harian" note="Rekap penjualan per hari, bisa diunduh ke Excel atau dicetak." />
+      <LaporanHarian rows={rows.map((r) => ({ ...r, proofImage: r.proofImage === "SIMULASI" ? "SIMULASI" : r.proofImage ? "ADA" : null, createdAt: r.createdAt.toISOString() }))} />
     </>
   );
 }
